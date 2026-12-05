@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'theme/app_colors.dart';
 import 'screens/onboarding_and_login_flow.dart';
-
+import 'screens/start_screen.dart';
 void main() {
   runApp(const DriveGuardApp());
 }
@@ -25,7 +25,7 @@ class DriveGuardApp extends StatelessWidget {
           error: AppColorsDark.dangerDefault,
         ),
       ),
-      home: const OnboardingFlowScreen(),
+      home: const StartScreen(),
     );
   }
 }

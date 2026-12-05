@@ -7,30 +7,30 @@ environment:
   sdk: ">=3.3.0 <4.0.0"
 
 dependencies:
+  google_fonts: ^6.2.1
+  permission_handler: ^11.3.1
   flutter:
     sdk: flutter
   flutter_svg: ^2.0.10+1
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter_28pt-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter_28pt-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter_28pt-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter_28pt-Bold.ttf
+          weight: 700
 
   assets:
     - assets/icons/
     - assets/images/
     - assets/logo/
-
-  #fonts:
-   # - family: Inter
-      #fonts:
-       # - asset: assets/fonts/Inter-Regular.ttf
-         # weight: 400
-       # - asset: assets/fonts/Inter-Medium.ttf
-          #weight: 500
-       # - asset: assets/fonts/Inter-SemiBold.ttf
-         # weight: 600
-       # - asset: assets/fonts/Inter-Bold.ttf
-         # weight: 700
-   # - family: NotoSansArabic
-     # fonts:
-       # - asset: assets/fonts/NotoSansArabic-Medium.ttf
-         # weight: 500
+    - assets/images/road_bg.png
+    - assets/images/eye_hero.png
+    - assets/images/eye_mark.png

@@ -15,6 +15,7 @@ class OnboardingFlowScreen extends StatefulWidget {
 
 class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
   final PageController _pageController = PageController();
+    int _index = 0;
 
   void _goToPage(int index) {
     _pageController.animateToPage(
@@ -36,9 +37,14 @@ void _openLogin() {
     return Scaffold(
       backgroundColor: AppColorsDark.bgCanvas,
       body: SafeArea(
-        child: PageView(
-          controller: _pageController,
+                child: Column(
           children: [
+            DriveGuardHeaderLogo(showSkip: _index < 2, onSkip: _openLogin),
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (i) => setState(() => _index = i),
+                children: [
             // 01 Onboarding · Stay alert
             _OnboardingStepLayout(
               showSkip: true,
@@ -317,6 +323,14 @@ void _openLogin() {
                 ),
               ),
             ),
+                         ],
+              ),
+            ),
+            _OnboardingFooter(
+              index: _index,
+              onPrimary: () => _index < 2 ? _goToPage(_index + 1) : _openLogin(),
+              onLogin: _openLogin,
+            ),
           ],
         ),
       ),
@@ -351,12 +365,13 @@ class _OnboardingStepLayout extends StatelessWidget {
     this.onBottomLinkTap,
   });
 
+  // Only the visual + text live here (this part moves when you swipe).
+  // The header, step bar and button are in the screen, so they stay fixed.
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DriveGuardHeaderLogo(showSkip: showSkip, onSkip: onSkip),
         Expanded(child: Center(child: centerVisual)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceLg),
@@ -367,70 +382,6 @@ class _OnboardingStepLayout extends StatelessWidget {
               const SizedBox(height: AppSpacing.spaceSm),
               Text(description, style: AppTextStyles.bodySmall),
               const SizedBox(height: AppSpacing.spaceLg),
-              Row(
-                children: List.generate(3, (index) {
-                  final bool isActive = index == activeIndex;
-                  return Container(
-                    margin: const EdgeInsets.only(right: 6),
-                    width: isActive ? 22 : 8,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? AppColorsDark.accentDefault
-                          : AppColorsDark.borderStrong,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                  );
-                }),
-              ),
-              const SizedBox(height: AppSpacing.spaceLg),
-              SizedBox(
-                height: AppSizes.tapMin + 4,
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorsDark.accentDefault,
-                    foregroundColor: AppColorsDark.textOnAccent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: onPrimaryPressed,
-                  child: Text(
-                    primaryButtonText,
-                    style: AppTextStyles.bodyStrong.copyWith(
-                      color: AppColorsDark.textOnAccent,
-                    ),
-                  ),
-                ),
-              ),
-              if (bottomLinkPrefix != null && bottomLinkActionText != null) ...[
-                const SizedBox(height: AppSpacing.spaceMd),
-                Center(
-                  child: GestureDetector(
-                    onTap: onBottomLinkTap,
-                    child: RichText(
-                      text: TextSpan(
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColorsDark.textSecondary,
-                        ),
-                        children: [
-                          TextSpan(text: bottomLinkPrefix),
-                          TextSpan(
-                            text: bottomLinkActionText,
-                            style: const TextStyle(
-                              color: AppColorsDark.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.spaceLg),
             ],
           ),
         ),
@@ -439,6 +390,99 @@ class _OnboardingStepLayout extends StatelessWidget {
   }
 }
 
+class _OnboardingFooter extends StatelessWidget {
+  final int index;
+  final VoidCallback onPrimary;
+  final VoidCallback onLogin;
+
+  const _OnboardingFooter({
+    required this.index,
+    required this.onPrimary,
+    required this.onLogin,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isLast = index == 2;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: List.generate(3, (i) {
+              final bool isActive = i == index;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.only(right: 6),
+                width: isActive ? 22 : 8,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? AppColorsDark.accentDefault
+                      : AppColorsDark.borderStrong,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: AppSpacing.spaceLg),
+          SizedBox(
+            height: AppSizes.tapMin + 4,
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColorsDark.accentDefault,
+                foregroundColor: AppColorsDark.textOnAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                elevation: 0,
+              ),
+              onPressed: onPrimary,
+              child: Text(
+                isLast ? 'Get started' : 'Next',
+                style: AppTextStyles.bodyStrong.copyWith(
+                  color: AppColorsDark.textOnAccent,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.spaceMd),
+          Visibility(
+            visible: isLast,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Center(
+              child: GestureDetector(
+                onTap: onLogin,
+                child: RichText(
+                  text: TextSpan(
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColorsDark.textSecondary,
+                    ),
+                    children: const [
+                      TextSpan(text: 'Already have an account? '),
+                      TextSpan(
+                        text: 'Sign in',
+                        style: TextStyle(
+                          color: AppColorsDark.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.spaceLg),
+        ],
+      ),
+    );
+  }
+}
 class _RadarRing extends StatelessWidget {
   final double size;
   const _RadarRing({required this.size});
